@@ -106,74 +106,77 @@ export default function UsersPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">Usuarios</h1>
+        <h1 className="text-lg font-bold">Usuarios</h1>
         {isAdmin && (
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-              <Button onClick={openCreate}>
-                <Plus className="mr-2 h-4 w-4" />
+              <Button size="sm" className="h-7 text-xs" onClick={openCreate}>
+                <Plus className="mr-1 h-3 w-3" />
                 Nuevo Usuario
               </Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="max-w-sm">
               <DialogHeader>
-                <DialogTitle>
+                <DialogTitle className="text-sm">
                   {editingUser ? "Editar Usuario" : "Nuevo Usuario"}
                 </DialogTitle>
               </DialogHeader>
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-2.5">
                 {error && (
-                  <div className="rounded-md bg-red-50 p-3 text-sm text-red-600 border border-red-200">
+                  <div className="rounded-md bg-red-50 p-2 text-xs text-red-600 border border-red-200">
                     {error}
                   </div>
                 )}
-                <div className="space-y-2">
-                  <Label>Nombre</Label>
+                <div className="space-y-1">
+                  <Label className="text-xs">Nombre</Label>
                   <Input
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     required
+                    className="h-7 text-xs"
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label>Email</Label>
+                <div className="space-y-1">
+                  <Label className="text-xs">Email</Label>
                   <Input
                     type="email"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                     required
+                    className="h-7 text-xs"
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label>
-                    Contraseña{editingUser && " (dejar vacío para no cambiar)"}
+                <div className="space-y-1">
+                  <Label className="text-xs">
+                    Contraseña{editingUser && " (vacío = sin cambio)"}
                   </Label>
                   <Input
                     type="password"
                     value={form.password}
                     onChange={(e) => setForm({ ...form, password: e.target.value })}
                     required={!editingUser}
+                    className="h-7 text-xs"
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label>Rol</Label>
+                <div className="space-y-1">
+                  <Label className="text-xs">Rol</Label>
                   <Select
                     value={form.role}
                     onValueChange={(val) => setForm({ ...form, role: val as Role })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger className="h-7 text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="ADMIN">Administrador</SelectItem>
-                      <SelectItem value="MANAGER">Gerente</SelectItem>
-                      <SelectItem value="SELLER">Vendedor</SelectItem>
+                      <SelectItem value="ADMIN" className="text-xs">Administrador</SelectItem>
+                      <SelectItem value="MANAGER" className="text-xs">Gerente</SelectItem>
+                      <SelectItem value="SELLER" className="text-xs">Vendedor</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
-                <Button type="submit" className="w-full">
+                <Button type="submit" className="w-full h-7 text-xs">
                   {editingUser ? "Guardar Cambios" : "Crear Usuario"}
                 </Button>
               </form>
@@ -182,46 +185,71 @@ export default function UsersPage() {
         )}
       </div>
 
-      <div className="rounded-lg border bg-white">
+      {/* Mobile cards */}
+      <div className="md:hidden space-y-2">
+        {users.map((user) => (
+          <div key={user.id} className="rounded-lg border bg-white p-2.5 space-y-1.5">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-medium">{user.name}</p>
+              <Badge variant={roleBadgeVariant[user.role]} className="text-[10px] px-1.5 py-0">
+                {roleLabels[user.role]}
+              </Badge>
+            </div>
+            <p className="text-[11px] text-muted-foreground">{user.email}</p>
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] text-muted-foreground">
+                {new Date(user.createdAt).toLocaleDateString("es-MX")}
+              </span>
+              {isAdmin && (
+                <div className="space-x-1">
+                  <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => openEdit(user)}>
+                    <Pencil className="h-3 w-3" />
+                  </Button>
+                  <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => handleDelete(user.id)} disabled={user.id === currentUser?.id}>
+                    <Trash2 className="h-3 w-3 text-red-500" />
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+        {users.length === 0 && (
+          <p className="text-center text-xs text-muted-foreground py-6">No hay usuarios registrados</p>
+        )}
+      </div>
+
+      {/* Desktop table */}
+      <div className="hidden md:block rounded-lg border bg-white">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Nombre</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Rol</TableHead>
-              <TableHead>Fecha de Creación</TableHead>
-              {isAdmin && <TableHead className="text-right">Acciones</TableHead>}
+              <TableHead className="text-xs">Nombre</TableHead>
+              <TableHead className="text-xs">Email</TableHead>
+              <TableHead className="text-xs">Rol</TableHead>
+              <TableHead className="text-xs">Fecha</TableHead>
+              {isAdmin && <TableHead className="text-xs text-right">Acciones</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
             {users.map((user) => (
               <TableRow key={user.id}>
-                <TableCell className="font-medium">{user.name}</TableCell>
-                <TableCell>{user.email}</TableCell>
-                <TableCell>
-                  <Badge variant={roleBadgeVariant[user.role]}>
+                <TableCell className="text-xs font-medium py-1.5">{user.name}</TableCell>
+                <TableCell className="text-xs py-1.5">{user.email}</TableCell>
+                <TableCell className="py-1.5">
+                  <Badge variant={roleBadgeVariant[user.role]} className="text-[10px] px-1.5 py-0">
                     {roleLabels[user.role]}
                   </Badge>
                 </TableCell>
-                <TableCell>
+                <TableCell className="text-xs py-1.5">
                   {new Date(user.createdAt).toLocaleDateString("es-MX")}
                 </TableCell>
                 {isAdmin && (
-                  <TableCell className="text-right space-x-2">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => openEdit(user)}
-                    >
-                      <Pencil className="h-4 w-4" />
+                  <TableCell className="text-right space-x-1 py-1.5">
+                    <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => openEdit(user)}>
+                      <Pencil className="h-3 w-3" />
                     </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleDelete(user.id)}
-                      disabled={user.id === currentUser?.id}
-                    >
-                      <Trash2 className="h-4 w-4 text-red-500" />
+                    <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => handleDelete(user.id)} disabled={user.id === currentUser?.id}>
+                      <Trash2 className="h-3 w-3 text-red-500" />
                     </Button>
                   </TableCell>
                 )}
@@ -229,7 +257,7 @@ export default function UsersPage() {
             ))}
             {users.length === 0 && (
               <TableRow>
-                <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
+                <TableCell colSpan={5} className="text-center text-xs text-muted-foreground py-6">
                   No hay usuarios registrados
                 </TableCell>
               </TableRow>

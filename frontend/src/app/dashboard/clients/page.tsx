@@ -100,59 +100,63 @@ export default function ClientsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">Clientes</h1>
+        <h1 className="text-lg font-bold">Clientes</h1>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button onClick={openCreate}>
-              <Plus className="mr-2 h-4 w-4" />
+            <Button size="sm" className="h-7 text-xs" onClick={openCreate}>
+              <Plus className="mr-1 h-3 w-3" />
               Nuevo Cliente
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="max-w-sm">
             <DialogHeader>
-              <DialogTitle>
+              <DialogTitle className="text-sm">
                 {editingClient ? "Editar Cliente" : "Nuevo Cliente"}
               </DialogTitle>
             </DialogHeader>
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-2.5">
               {error && (
-                <div className="rounded-md bg-red-50 p-3 text-sm text-red-600 border border-red-200">
+                <div className="rounded-md bg-red-50 p-2 text-xs text-red-600 border border-red-200">
                   {error}
                 </div>
               )}
-              <div className="space-y-2">
-                <Label>Nombre *</Label>
+              <div className="space-y-1">
+                <Label className="text-xs">Nombre *</Label>
                 <Input
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   required
+                  className="h-7 text-xs"
                 />
               </div>
-              <div className="space-y-2">
-                <Label>Email</Label>
+              <div className="space-y-1">
+                <Label className="text-xs">Email</Label>
                 <Input
                   type="email"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  className="h-7 text-xs"
                 />
               </div>
-              <div className="space-y-2">
-                <Label>Teléfono</Label>
+              <div className="space-y-1">
+                <Label className="text-xs">Teléfono</Label>
                 <Input
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                  className="h-7 text-xs"
                 />
               </div>
-              <div className="space-y-2">
-                <Label>Dirección</Label>
+              <div className="space-y-1">
+                <Label className="text-xs">Dirección</Label>
                 <Input
                   value={form.address}
                   onChange={(e) => setForm({ ...form, address: e.target.value })}
+                  className="h-7 text-xs"
                 />
               </div>
-              <Button type="submit" className="w-full">
+              <Button type="submit" className="w-full h-7 text-xs">
                 {editingClient ? "Guardar Cambios" : "Crear Cliente"}
               </Button>
             </form>
@@ -160,52 +164,84 @@ export default function ClientsPage() {
         </Dialog>
       </div>
 
-      <form onSubmit={handleSearch} className="flex gap-2 max-w-md">
+      <form onSubmit={handleSearch} className="flex gap-1.5 max-w-xs">
         <Input
           placeholder="Buscar clientes..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
+          className="h-7 text-xs"
         />
-        <Button type="submit" variant="secondary">
-          <Search className="h-4 w-4" />
+        <Button type="submit" variant="secondary" size="sm" className="h-7 w-7 p-0">
+          <Search className="h-3 w-3" />
         </Button>
       </form>
 
-      <div className="rounded-lg border bg-white">
+      {/* Mobile cards */}
+      <div className="md:hidden space-y-2">
+        {clients.map((client) => (
+          <div key={client.id} className="rounded-lg border bg-white p-2.5 space-y-1">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-medium">{client.name}</p>
+              <div className="space-x-1">
+                <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => openEdit(client)}>
+                  <Pencil className="h-3 w-3" />
+                </Button>
+                <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => handleDelete(client.id)}>
+                  <Trash2 className="h-3 w-3 text-red-500" />
+                </Button>
+              </div>
+            </div>
+            {client.email && <p className="text-[11px] text-muted-foreground">{client.email}</p>}
+            <div className="flex gap-3 text-[10px] text-muted-foreground">
+              {client.phone && <span>{client.phone}</span>}
+              {client.address && <span>{client.address}</span>}
+            </div>
+            <p className="text-[10px] text-muted-foreground">
+              {new Date(client.createdAt).toLocaleDateString("es-MX")}
+            </p>
+          </div>
+        ))}
+        {clients.length === 0 && (
+          <p className="text-center text-xs text-muted-foreground py-6">No hay clientes registrados</p>
+        )}
+      </div>
+
+      {/* Desktop table */}
+      <div className="hidden md:block rounded-lg border bg-white">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Nombre</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Teléfono</TableHead>
-              <TableHead>Dirección</TableHead>
-              <TableHead>Fecha</TableHead>
-              <TableHead className="text-right">Acciones</TableHead>
+              <TableHead className="text-xs">Nombre</TableHead>
+              <TableHead className="text-xs">Email</TableHead>
+              <TableHead className="text-xs">Teléfono</TableHead>
+              <TableHead className="text-xs">Dirección</TableHead>
+              <TableHead className="text-xs">Fecha</TableHead>
+              <TableHead className="text-xs text-right">Acciones</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {clients.map((client) => (
               <TableRow key={client.id}>
-                <TableCell className="font-medium">{client.name}</TableCell>
-                <TableCell>{client.email || "-"}</TableCell>
-                <TableCell>{client.phone || "-"}</TableCell>
-                <TableCell>{client.address || "-"}</TableCell>
-                <TableCell>
+                <TableCell className="text-xs font-medium py-1.5">{client.name}</TableCell>
+                <TableCell className="text-xs py-1.5">{client.email || "-"}</TableCell>
+                <TableCell className="text-xs py-1.5">{client.phone || "-"}</TableCell>
+                <TableCell className="text-xs py-1.5">{client.address || "-"}</TableCell>
+                <TableCell className="text-xs py-1.5">
                   {new Date(client.createdAt).toLocaleDateString("es-MX")}
                 </TableCell>
-                <TableCell className="text-right space-x-2">
-                  <Button variant="ghost" size="sm" onClick={() => openEdit(client)}>
-                    <Pencil className="h-4 w-4" />
+                <TableCell className="text-right space-x-1 py-1.5">
+                  <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => openEdit(client)}>
+                    <Pencil className="h-3 w-3" />
                   </Button>
-                  <Button variant="ghost" size="sm" onClick={() => handleDelete(client.id)}>
-                    <Trash2 className="h-4 w-4 text-red-500" />
+                  <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => handleDelete(client.id)}>
+                    <Trash2 className="h-3 w-3 text-red-500" />
                   </Button>
                 </TableCell>
               </TableRow>
             ))}
             {clients.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                <TableCell colSpan={6} className="text-center text-xs text-muted-foreground py-6">
                   No hay clientes registrados
                 </TableCell>
               </TableRow>
@@ -216,28 +252,30 @@ export default function ClientsPage() {
 
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-[11px] text-muted-foreground">
             {total} cliente{total !== 1 ? "s" : ""} en total
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <Button
               variant="outline"
               size="sm"
+              className="h-6 w-6 p-0"
               disabled={page <= 1}
               onClick={() => setPage((p) => p - 1)}
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-3 w-3" />
             </Button>
-            <span className="text-sm">
-              Página {page} de {totalPages}
+            <span className="text-[11px]">
+              {page} / {totalPages}
             </span>
             <Button
               variant="outline"
               size="sm"
+              className="h-6 w-6 p-0"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => p + 1)}
             >
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-3 w-3" />
             </Button>
           </div>
         </div>

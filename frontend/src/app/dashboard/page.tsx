@@ -29,19 +29,19 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-bold">Dashboard</h1>
-      <div className="grid gap-4 md:grid-cols-3">
+    <div className="space-y-3">
+      <h1 className="text-lg font-bold">Dashboard</h1>
+      <div className="grid gap-2 grid-cols-1 sm:grid-cols-3">
         {stats.map((stat) => (
           <Card key={stat.title}>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardHeader className="flex flex-row items-center justify-between pb-1 pt-3 px-3">
+              <CardTitle className="text-[11px] font-medium text-muted-foreground">
                 {stat.title}
               </CardTitle>
-              <stat.icon className={`h-5 w-5 ${stat.color}`} />
+              <stat.icon className={`h-3.5 w-3.5 ${stat.color}`} />
             </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-bold">{stat.value}</p>
+            <CardContent className="px-3 pb-3">
+              <p className="text-xl font-bold">{stat.value}</p>
             </CardContent>
           </Card>
         ))}

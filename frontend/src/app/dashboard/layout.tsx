@@ -24,7 +24,7 @@ export default function DashboardLayout({
   if (!ready) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <p className="text-lg text-muted-foreground">Cargando...</p>
+        <p className="text-sm text-muted-foreground">Cargando...</p>
       </div>
     );
   }
@@ -32,7 +32,9 @@ export default function DashboardLayout({
   return (
     <div className="flex min-h-screen">
       <Sidebar />
-      <main className="flex-1 bg-slate-50 p-6 overflow-auto">{children}</main>
+      <main className="flex-1 bg-slate-50 p-3 md:p-4 overflow-auto mt-10 md:mt-0">
+        {children}
+      </main>
     </div>
   );
 }
