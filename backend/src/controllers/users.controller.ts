@@ -12,7 +12,7 @@ export async function getUsers(_req: Request, res: Response): Promise<void> {
 
 export async function getUserById(req: Request, res: Response): Promise<void> {
   const user = await prisma.user.findUnique({
-    where: { id: req.params.id },
+    where: { id: req.params.id as string },
     select: { id: true, email: true, name: true, role: true, createdAt: true, updatedAt: true },
   });
   if (!user) {
@@ -32,7 +32,7 @@ export async function updateUser(req: Request, res: Response): Promise<void> {
   if (password) data.password = await bcrypt.hash(password, 10);
 
   const user = await prisma.user.update({
-    where: { id: req.params.id },
+    where: { id: req.params.id as string },
     data,
     select: { id: true, email: true, name: true, role: true, createdAt: true, updatedAt: true },
   });
@@ -40,6 +40,6 @@ export async function updateUser(req: Request, res: Response): Promise<void> {
 }
 
 export async function deleteUser(req: Request, res: Response): Promise<void> {
-  await prisma.user.delete({ where: { id: req.params.id } });
+  await prisma.user.delete({ where: { id: req.params.id as string } });
   res.json({ message: "Usuario eliminado" });
 }
