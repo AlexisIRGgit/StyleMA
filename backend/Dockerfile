@@ -3,12 +3,16 @@ FROM node:20-alpine
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci --only=production
+RUN npm ci
 
 COPY prisma ./prisma
-RUN npx prisma generate
+COPY tsconfig.json ./
+COPY src ./src
 
-COPY dist ./dist
+RUN npx prisma generate
+RUN npx tsc
+
+RUN npm prune --production
 
 EXPOSE 4000
 
